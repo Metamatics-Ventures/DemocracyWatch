@@ -1,0 +1,10 @@
+# Research corpus is NOT committed — downloaded papers and think-tank publications
+# live locally only.
+papers/
+think-tanks/
+
+# Binaries / OS / editor cruft
+*.pdf
+.DS_Store
+Thumbs.db
+*.swp
