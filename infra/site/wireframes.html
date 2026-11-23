@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DemocracyWatch — Wireframes</title>
+<style>
+  :root{
+    --ink:#111; --line:#111; --mut:#666; --soft:#9aa0a6;
+    --fill:#e9eaec; --fill2:#d7d9dd; --paper:#fff; --bg:#f3f4f6;
+    --good:#1f9d55; --warn:#d99100; --risk:#c0392b;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+       font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+       font-size:13px;line-height:1.35;padding:28px 18px 80px}
+  h1.page{font-size:22px;margin:0 0 4px}
+  p.lead{color:var(--mut);max-width:760px;margin:0 0 26px}
+  .screen{max-width:980px;margin:0 auto 40px;background:var(--paper);
+          border:2px solid var(--line)}
+  .slabel{max-width:980px;margin:0 auto;font:600 12px/1 ui-monospace,Menlo,Consolas,monospace;
+          letter-spacing:.05em;color:var(--mut);padding:0 2px 6px;text-transform:uppercase}
+  /* app chrome */
+  .topbar{display:flex;align-items:center;gap:10px;background:var(--ink);color:#fff;
+          padding:9px 14px;font-weight:600}
+  .topbar .logo{border:1.5px solid #fff;padding:2px 7px;font-size:12px;letter-spacing:.04em}
+  .topbar .search{margin-left:auto;background:#fff;color:var(--mut);border:1px solid #fff;
+          padding:5px 10px;min-width:240px}
+  .topbar .nav{display:flex;gap:2px}
+  .topbar .nav span{padding:4px 9px;border:1px solid #555;font-weight:500;font-size:12px}
+  .topbar .nav .on{background:#fff;color:var(--ink);border-color:#fff}
+  .body{padding:16px}
+  .row{display:flex;gap:14px}
+  .col{flex:1;min-width:0}
+  .box{border:2px solid var(--line);padding:12px;margin-bottom:14px;background:#fff}
+  .box.gray{background:var(--fill)}
+  .box h3{margin:0 0 10px;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);
+          border-bottom:1px solid #ccc;padding-bottom:6px}
+  .ph{color:var(--soft);font-style:italic}
+  /* score chip */
+  .chip{display:inline-block;border:2px solid var(--line);padding:2px 8px;font-weight:700;font-size:12px}
+  .g{border-color:var(--good);color:var(--good)} .a{border-color:var(--warn);color:var(--warn)} .r{border-color:var(--risk);color:var(--risk)}
+  /* bars */
+  .bar{height:14px;border:1.5px solid var(--line);background:#fff;margin:3px 0;position:relative}
+  .bar > i{display:block;height:100%;background:var(--fill2)}
+  .bar.gd > i{background:#bfe3cb} .bar.aw > i{background:#f0dcab} .bar.rk > i{background:#ecc3bd}
+  .dimrow{display:grid;grid-template-columns:160px 1fr 38px;gap:8px;align-items:center;margin:5px 0}
+  .dimrow small{color:var(--mut)}
+  .delta{font:600 11px/1 ui-monospace,monospace}
+  .up{color:var(--good)} .dn{color:var(--risk)} .fl{color:var(--mut)}
+  /* big score */
+  .bigscore{display:flex;align-items:flex-end;gap:10px}
+  .bigscore .n{font-size:54px;font-weight:800;line-height:.9}
+  .bigscore .o{color:var(--mut);font-size:12px}
+  /* map grid */
+  .map{display:grid;grid-template-columns:repeat(12,1fr);gap:6px}
+  .cell{aspect-ratio:1;border:1.5px solid var(--line);display:flex;align-items:center;justify-content:center;
+        font-size:10px;font-weight:700;color:#333;background:var(--fill)}
+  .cell.c0{background:#fff} .cell.c1{background:#ecc3bd} .cell.c2{background:#f0dcab}
+  .cell.c3{background:#cfe8d8} .cell.c4{background:#bfe3cb}
+  .pin{outline:3px solid var(--ink);outline-offset:-1px}
+  /* timeline / chart */
+  .chart{display:flex;align-items:flex-end;gap:3px;height:120px;border-left:1.5px solid #111;border-bottom:1.5px solid #111;padding:0 4px}
+  .chart i{flex:1;background:var(--fill2);border:1px solid #bbb;border-bottom:none}
+  .chart i.ov{background:repeating-linear-gradient(45deg,#fff,#fff 3px,#cfcfcf 3px,#cfcfcf 4px)}
+  .legend{display:flex;gap:14px;color:var(--mut);font-size:11px;margin-top:6px}
+  .swatch{display:inline-block;width:12px;height:12px;border:1px solid #111;vertical-align:-2px;margin-right:4px;background:var(--fill2)}
+  .swatch.hatch{background:repeating-linear-gradient(45deg,#fff,#fff 2px,#cfcfcf 2px,#cfcfcf 3px)}
+  /* thread item */
+  .thread{border:2px solid var(--line);padding:9px 11px;margin-bottom:9px;display:flex;gap:10px;align-items:flex-start}
+  .thread .sev{width:34px;height:34px;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-weight:800;flex:none}
+  .thread .meta{margin-left:auto;text-align:right;color:var(--mut);font-size:11px;flex:none}
+  .state{display:inline-block;border:1.5px solid var(--line);padding:1px 6px;font:600 10px/1.4 ui-monospace,monospace;text-transform:uppercase}
+  .lifecycle{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:8px 0}
+  .lifecycle .st{border:1.5px solid #bbb;color:#999;padding:3px 8px;font:600 10px/1 ui-monospace,monospace;text-transform:uppercase}
+  .lifecycle .st.now{border-color:var(--ink);color:#fff;background:var(--ink)}
+  .lifecycle .ar{color:#bbb}
+  /* misc */
+  .tag{display:inline-block;border:1px solid var(--line);padding:1px 6px;margin:2px 3px 2px 0;font-size:11px}
+  .btn{display:inline-block;border:2px solid var(--line);padding:6px 12px;font-weight:700;background:#fff}
+  .btn.dark{background:var(--ink);color:#fff}
+  table.src{width:100%;border-collapse:collapse;font-size:12px}
+  table.src td,table.src th{border:1px solid #ccc;padding:5px 7px;text-align:left}
+  table.src th{background:var(--fill);font-size:11px;text-transform:uppercase;color:var(--mut)}
+  .crumbs{color:var(--mut);font-size:11px;margin-bottom:10px}
+  .kpi{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+  .kpi .k{border:1.5px solid var(--line);padding:7px 4px;text-align:center}
+  .kpi .k b{display:block;font-size:18px} .kpi .k small{color:var(--mut);font-size:9.5px;display:block;line-height:1.2;margin-top:3px}
+  .note{font-size:11px;color:var(--soft);margin-top:6px}
+  .arrow{font-size:11px}
+</style>
+</head>
+<body>
+
+<h1 class="page">DemocracyWatch — Screen Wireframes</h1>
+<p class="lead">Low-fidelity, rectangular wireframes for the v1 pilot (Denmark · United States · Poland · Hungary · India). Grayscale chrome; green / amber / red used only for democracy-health status. Eight screens covering the five pillars + map landing, thread detail, and methodology.</p>
+
+<!-- ============ SCREEN 1 — MAP LANDING ============ -->
+<div class="slabel">Screen 1 — World map landing (UX-1, UX-2)</div>
+<div class="screen">
+  <div class="topbar">
+    <span class="logo">◻ DEMOCRACYWATCH</span>
+    <div class="nav"><span class="on">Map</span><span>Compare</span><span>Best practices</span><span>Methodology</span></div>
+    <span class="search">⌕  Search any country…</span>
+  </div>
+  <div class="body">
+    <div class="row">
+      <div class="col" style="flex:3">
+        <div class="box">
+          <h3>Global Democracy Health — choropleth</h3>
+          <div class="map">
+            <!-- 24 placeholder cells; pilot countries pinned -->
+            <div class="cell c4 pin">DK<br>87</div><div class="cell c3">SE</div><div class="cell c3">DE</div><div class="cell c2">FR</div><div class="cell c1 pin">HU<br>54</div><div class="cell c2">IT</div><div class="cell c3">ES</div><div class="cell c2 pin">PL<br>68</div><div class="cell c2">UK</div><div class="cell c3">NL</div><div class="cell c4">NO</div><div class="cell c3">FI</div>
+            <div class="cell c2 pin">US<br>71</div><div class="cell c3">CA</div><div class="cell c1">MX</div><div class="cell c2">BR</div><div class="cell c3">CL</div><div class="cell c2">AR</div><div class="cell c2 pin">IN<br>59</div><div class="cell c2">ID</div><div class="cell c3">JP</div><div class="cell c3">KR</div><div class="cell c2">ZA</div><div class="cell c1">TR</div>
+          </div>
+          <div class="legend">
+            <span><span class="swatch" style="background:#bfe3cb"></span>80–100 Healthy</span>
+            <span><span class="swatch" style="background:#cfe8d8"></span>65–79</span>
+            <span><span class="swatch" style="background:#f0dcab"></span>50–64</span>
+            <span><span class="swatch" style="background:#ecc3bd"></span>&lt;50 At risk</span>
+            <span>▢ outlined = v1 pilot</span>
+          </div>
+        </div>
+      </div>
+      <div class="col">
+        <div class="box">
+          <h3>Pilot countries</h3>
+          <div class="dimrow" style="grid-template-columns:1fr 44px"><span>🇩🇰 Denmark</span><span class="chip g">87 ▲</span></div>
+          <div class="dimrow" style="grid-template-columns:1fr 44px"><span>🇺🇸 United States</span><span class="chip a">71 ▼</span></div>
+          <div class="dimrow" style="grid-template-columns:1fr 44px"><span>🇵🇱 Poland</span><span class="chip a">68 ▲</span></div>
+          <div class="dimrow" style="grid-template-columns:1fr 44px"><span>🇮🇳 India</span><span class="chip a">59 ▼</span></div>
+          <div class="dimrow" style="grid-template-columns:1fr 44px"><span>🇭🇺 Hungary</span><span class="chip r">54 ▼</span></div>
+        </div>
+        <div class="box gray">
+          <h3>Movers this week</h3>
+          <div class="ph">▲ Poland +1.2 — judicial reform thread escalated<br>▼ Hungary −0.8 — new media-law signal<br>▼ India −0.4 — assembly-law thread active</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SCREEN 2 — NOW / COUNTRY CARD ============ -->
+<div class="slabel">Screen 2 — Country “Now” dashboard (NOW-1…4, NOW-6)</div>
+<div class="screen">
+  <div class="topbar">
+    <span class="logo">◻ DEMOCRACYWATCH</span>
+    <div class="nav"><span class="on">Now</span><span>Trajectory</span><span>Deep dive</span><span>Action plan</span></div>
+    <span class="search">⌕  Hungary ▾</span>
+  </div>
+  <div class="body">
+    <div class="crumbs">Map › 🇭🇺 Hungary › Now</div>
+    <div class="row">
+      <div class="col" style="flex:1.1">
+        <div class="box">
+          <h3>Democracy Health Score</h3>
+          <div class="bigscore"><span class="n" style="color:var(--risk)">54</span><div><span class="chip r">AT RISK</span><br><span class="o">▼ −3.1 over 12 mo · rank 41/180</span></div></div>
+          <div class="note">Live edge vs Freedom House baseline (55): −1, within tolerance.</div>
+        </div>
+        <div class="box">
+          <h3>7 category scores</h3>
+          <div class="dimrow"><small>A · Electoral</small><div class="bar aw"><i style="width:58%"></i></div><span>58</span></div>
+          <div class="dimrow"><small>B · Rule of law</small><div class="bar rk"><i style="width:44%"></i></div><span>44</span></div>
+          <div class="dimrow"><small>C · Civil liberties</small><div class="bar aw"><i style="width:60%"></i></div><span>60</span></div>
+          <div class="dimrow"><small>D · Media & info</small><div class="bar rk"><i style="width:38%"></i></div><span>38</span></div>
+          <div class="dimrow"><small>E · Civil society</small><div class="bar aw"><i style="width:55%"></i></div><span>55</span></div>
+          <div class="dimrow"><small>F · Govt integrity</small><div class="bar rk"><i style="width:47%"></i></div><span>47</span></div>
+          <div class="dimrow"><small>G · Social cohesion</small><div class="bar aw"><i style="width:62%"></i></div><span>62</span></div>
+        </div>
+      </div>
+      <div class="col" style="flex:1.4">
+        <div class="box">
+          <h3>30-dimension breakdown <span class="ph" style="font-weight:400;text-transform:none">(click any → evidence)</span></h3>
+          <div class="kpi">
+            <div class="k"><b>72</b><small>Free &amp; fair elections</small></div>
+            <div class="k"><b>61</b><small>Suffrage</small></div>
+            <div class="k"><b>55</b><small>Elect. admin</small></div>
+            <div class="k"><b>66</b><small>Transfer power</small></div>
+            <div class="k"><b>49</b><small>Pluralism</small></div>
+            <div class="k" style="border-color:var(--risk)"><b style="color:var(--risk)">36</b><small>Judicial indep.</small></div>
+            <div class="k"><b>52</b><small>Equality in law</small></div>
+            <div class="k" style="border-color:var(--risk)"><b style="color:var(--risk)">34</b><small>Exec. checks</small></div>
+            <div class="k"><b>41</b><small>Anti-corruption</small></div>
+            <div class="k"><b>57</b><small>Due process</small></div>
+            <div class="k"><b>58</b><small>Free expression</small></div>
+            <div class="k"><b>63</b><small>Assembly</small></div>
+            <div class="k"><b>70</b><small>Religion</small></div>
+            <div class="k"><b>48</b><small>Minority rights</small></div>
+          </div>
+          <div class="note">… +16 more dimensions. Each tile links to its signals &amp; sources.</div>
+        </div>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col">
+        <div class="box">
+          <h3>⚠ Active threats <span class="ph" style="font-weight:400;text-transform:none">ranked by severity × persistence</span></h3>
+          <div class="thread"><div class="sev r" style="color:var(--risk)">9</div>
+            <div><b>Judicial independence rollback</b> <span class="state">Active</span><br><small class="ph">Dim 6 · escalating · −0.6/mo</small></div>
+            <div class="meta">live <b>14 mo</b><br>32 signals</div></div>
+          <div class="thread"><div class="sev a" style="color:var(--warn)">7</div>
+            <div><b>Media-ownership concentration law</b> <span class="state">Active</span><br><small class="ph">Dim 17 · steady</small></div>
+            <div class="meta">live <b>8 mo</b><br>19 signals</div></div>
+          <div class="thread"><div class="sev a" style="color:var(--warn)">5</div>
+            <div><b>NGO foreign-funding bill</b> <span class="state">Stalled</span><br><small class="ph">Dim 21 · quiet 6 wks</small></div>
+            <div class="meta">live <b>5 mo</b><br>11 signals</div></div>
+        </div>
+      </div>
+      <div class="col">
+        <div class="box">
+          <h3>✚ Positive developments</h3>
+          <div class="thread"><div class="sev g" style="color:var(--good)">6</div>
+            <div><b>EU rule-of-law funds conditionality</b> <span class="state">Active</span><br><small class="ph">Dim 9 · improving</small></div>
+            <div class="meta">live <b>3 mo</b><br>9 signals</div></div>
+          <div class="thread"><div class="sev g" style="color:var(--good)">4</div>
+            <div><b>Local transparency portal pilot</b> <span class="state">Emerging</span><br><small class="ph">Dim 25</small></div>
+            <div class="meta">live <b>3 wk</b><br>4 signals</div></div>
+          <div style="text-align:right"><span class="btn">View all threads →</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SCREEN 3 — TRAJECTORY ============ -->
+<div class="slabel">Screen 3 — Trajectory (TRJ-1, TRJ-2)</div>
+<div class="screen">
+  <div class="topbar">
+    <span class="logo">◻ DEMOCRACYWATCH</span>
+    <div class="nav"><span>Now</span><span class="on">Trajectory</span><span>Deep dive</span><span>Action plan</span></div>
+    <span class="search">⌕  Hungary ▾</span>
+  </div>
+  <div class="body">
+    <div class="crumbs">Map › 🇭🇺 Hungary › Trajectory</div>
+    <div class="box">
+      <h3>Overall Health Score — 1995 → 2026 <span class="ph" style="font-weight:400;text-transform:none">· with index overlay</span></h3>
+      <div class="chart">
+        <i style="height:78%"></i><i style="height:80%"></i><i style="height:83%"></i><i style="height:85%"></i><i style="height:84%"></i>
+        <i style="height:82%"></i><i style="height:80%"></i><i style="height:76%"></i><i style="height:72%"></i><i style="height:70%"></i>
+        <i style="height:66%"></i><i style="height:63%"></i><i style="height:61%"></i><i style="height:60%"></i><i style="height:58%"></i>
+        <i class="ov" style="height:57%"></i><i class="ov" style="height:56%"></i><i class="ov" style="height:55%"></i><i class="ov" style="height:54%"></i><i class="ov" style="height:54%"></i>
+      </div>
+      <div style="display:flex;justify-content:space-between;color:var(--mut);font-size:10px;margin-top:3px"><span>1995</span><span>2005</span><span>2015</span><span>2026 (live edge)</span></div>
+      <div class="legend">
+        <span><span class="swatch"></span>DemocracyWatch score (index backfill)</span>
+        <span><span class="swatch hatch"></span>Live signal edge (last 5 yr)</span>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col"><div class="box gray"><h3>Index overlay (trust check)</h3>
+        <div class="dimrow"><small>V-Dem (LDI×100)</small><div class="bar"><i style="width:52%"></i></div><span>52</span></div>
+        <div class="dimrow"><small>Freedom House</small><div class="bar"><i style="width:55%"></i></div><span>55</span></div>
+        <div class="dimrow"><small>EIU Index</small><div class="bar"><i style="width:57%"></i></div><span>57</span></div>
+        <div class="dimrow"><small>DemocracyWatch</small><div class="bar rk"><i style="width:54%"></i></div><span>54</span></div>
+        <div class="note">Our score sits inside the index band — reconciled, not invented.</div>
+      </div></div>
+      <div class="col"><div class="box"><h3>Per-category trend (pick one ▾)</h3>
+        <div class="ph">[ line chart placeholder — Rule of Law category, 1995–2026, steep decline post-2010 annotated with thread markers ◆ ]</div>
+        <div style="margin-top:8px"><span class="tag">◆ 2011 court reform</span><span class="tag">◆ 2018 media merger</span><span class="tag">◆ 2023 EU funds frozen</span></div>
+      </div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SCREEN 4 — THREAD DETAIL (differentiator) ============ -->
+<div class="slabel">Screen 4 — Thread detail / lifecycle (EN-4, DEEP-2) — the differentiator</div>
+<div class="screen">
+  <div class="topbar">
+    <span class="logo">◻ DEMOCRACYWATCH</span>
+    <div class="nav"><span>Now</span><span>Trajectory</span><span class="on">Deep dive</span><span>Action plan</span></div>
+    <span class="search">⌕  Hungary ▾</span>
+  </div>
+  <div class="body">
+    <div class="crumbs">Map › 🇭🇺 Hungary › Threads › Judicial independence rollback</div>
+    <div class="box">
+      <h3>Thread — Judicial independence rollback</h3>
+      <div class="row">
+        <div class="col" style="flex:2">
+          <div><span class="chip r">Severity 9</span> &nbsp; <span class="state">Active · escalating</span> &nbsp; <span class="ph">Dimensions affected: 6 Judicial independence · 8 Exec. checks</span></div>
+          <div class="lifecycle">
+            <span class="st">Emerging</span><span class="ar">▶</span>
+            <span class="st now">Active</span><span class="ar">▶</span>
+            <span class="st">Stalled</span><span class="ar">▶</span>
+            <span class="st">Dormant</span><span class="ar">▶</span>
+            <span class="st">Resolved / died</span>
+          </div>
+          <div class="note">Persisted <b>14 months</b> · monitoring cadence: <b>weekly</b> (active) · 32 signals · last update 2 days ago.</div>
+        </div>
+        <div class="col"><div class="box gray" style="margin:0">
+          <h3>Polarity over time</h3>
+          <div class="chart" style="height:64px">
+            <i class="rk" style="height:30%;background:#ecc3bd"></i><i style="height:45%;background:#ecc3bd"></i><i style="height:40%;background:#ecc3bd"></i><i style="height:60%;background:#ecc3bd"></i><i style="height:55%;background:#ecc3bd"></i><i style="height:80%;background:#ecc3bd"></i><i style="height:95%;background:#ecc3bd"></i>
+          </div>
+          <div class="note">Threat magnitude rising.</div>
+        </div></div>
+      </div>
+    </div>
+    <div class="box">
+      <h3>Signal timeline <span class="ph" style="font-weight:400;text-transform:none">(every entry links to source article)</span></h3>
+      <div class="thread"><div class="sev r">●</div><div><b>2026-06-04 · Bill amending judicial appointment council tabled</b><br><small class="ph">Threat · magnitude high · conf 0.9 — Source: Reuters</small></div><div class="meta">→ source</div></div>
+      <div class="thread"><div class="sev a">●</div><div><b>2026-04-19 · Supreme court president term extended by decree</b><br><small class="ph">Threat · magnitude med · conf 0.8 — Source: Politico EU</small></div><div class="meta">→ source</div></div>
+      <div class="thread"><div class="sev" style="border-style:dashed">○</div><div><b>2026-02-02 · Quiet period — no movement (cadence held)</b><br><small class="ph">Neutral — auto-log</small></div><div class="meta">—</div></div>
+      <div class="thread"><div class="sev a">●</div><div><b>2025-11-10 · Venice Commission opinion critical of reform</b><br><small class="ph">Improvement · magnitude low · conf 0.85 — Source: CoE</small></div><div class="meta">→ source</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SCREEN 5 — DEEP DIVE REPORT ============ -->
+<div class="slabel">Screen 5 — Deep dive: full country report (DEEP-1, DEEP-5, UX-4)</div>
+<div class="screen">
+  <div class="topbar">
+    <span class="logo">◻ DEMOCRACYWATCH</span>
+    <div class="nav"><span>Now</span><span>Trajectory</span><span class="on">Deep dive</span><span>Action plan</span></div>
+    <span class="search">⌕  Hungary ▾</span>
+  </div>
+  <div class="body">
+    <div class="crumbs">Map › 🇭🇺 Hungary › Deep dive</div>
+    <div class="row">
+      <div class="col" style="flex:.6"><div class="box gray"><h3>Contents</h3>
+        <div class="ph" style="font-style:normal;color:#444;line-height:1.9">
+        1. Summary<br>2. A · Electoral<br>3. B · Rule of law<br>4. C · Civil liberties<br>5. D · Media &amp; info<br>6. E · Civil society<br>7. F · Govt integrity<br>8. G · Social cohesion<br>9. Threads index<br>10. Sources</div>
+        <div style="margin-top:10px"><span class="btn dark">⤓ Export PDF</span></div>
+      </div></div>
+      <div class="col" style="flex:2">
+        <div class="box"><h3>2 · Rule of Law &amp; Justice — 44 <span class="chip r" style="margin-left:6px">AT RISK</span></h3>
+          <p class="ph" style="font-style:normal;color:#333">Written, evidence-linked analysis paragraph. Judicial independence (36) is the weakest dimension; the appointment-council reforms tracked in Thread #JR-01 have driven a 14-month decline. Executive checks (34) compound the picture…</p>
+          <div class="dimrow"><small>6 · Judicial indep.</small><div class="bar rk"><i style="width:36%"></i></div><span>36</span></div>
+          <div class="dimrow"><small>7 · Equality in law</small><div class="bar aw"><i style="width:52%"></i></div><span>52</span></div>
+          <div class="dimrow"><small>8 · Exec. checks</small><div class="bar rk"><i style="width:34%"></i></div><span>34</span></div>
+          <div class="dimrow"><small>9 · Anti-corruption</small><div class="bar rk"><i style="width:41%"></i></div><span>41</span></div>
+          <div class="dimrow"><small>10 · Due process</small><div class="bar aw"><i style="width:57%"></i></div><span>57</span></div>
+          <div style="margin-top:6px"><span class="tag">Linked threads: JR-01 ⚠</span><span class="tag">ACA-04</span><span class="tag">12 sources</span></div>
+        </div>
+        <div class="box"><h3>10 · Sources (searchable)</h3>
+          <table class="src"><tr><th>Date</th><th>Source</th><th>Dim</th><th>Used in</th></tr>
+            <tr><td>2026-06-04</td><td>Reuters</td><td>6</td><td>JR-01</td></tr>
+            <tr><td>2026-04-19</td><td>Politico EU</td><td>6,8</td><td>JR-01</td></tr>
+            <tr><td>2025-11-10</td><td>Council of Europe</td><td>6</td><td>JR-01</td></tr>
+            <tr><td>2025-09-30</td><td>V-Dem 2025 report</td><td>all</td><td>backfill</td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SCREEN 6 — ACTION PLAN ============ -->
+<div class="slabel">Screen 6 — Action plan (ACT-1, ACT-2, BP-2)</div>
+<div class="screen">
+  <div class="topbar">
+    <span class="logo">◻ DEMOCRACYWATCH</span>
+    <div class="nav"><span>Now</span><span>Trajectory</span><span>Deep dive</span><span class="on">Action plan</span></div>
+    <span class="search">⌕  Hungary ▾</span>
+  </div>
+  <div class="body">
+    <div class="crumbs">Map › 🇭🇺 Hungary › Action plan</div>
+    <div class="row">
+      <div class="col"><div class="box"><h3>1 · Weakness diagnosis <span class="ph" style="font-weight:400;text-transform:none">auto-detected lowest / declining</span></h3>
+        <div class="dimrow"><small>8 · Exec. checks ▼</small><div class="bar rk"><i style="width:34%"></i></div><span>34</span></div>
+        <div class="dimrow"><small>6 · Judicial indep. ▼</small><div class="bar rk"><i style="width:36%"></i></div><span>36</span></div>
+        <div class="dimrow"><small>17 · Media capture ▼</small><div class="bar rk"><i style="width:38%"></i></div><span>38</span></div>
+        <div class="dimrow"><small>9 · Anti-corruption</small><div class="bar rk"><i style="width:41%"></i></div><span>41</span></div>
+      </div></div>
+      <div class="col" style="flex:1.6"><div class="box"><h3>2 · Matched best practices → action items</h3>
+        <div class="thread"><div class="sev g">A</div><div>
+          <b>Independent judicial appointments council</b> <span class="tag">→ Dim 6</span><br>
+          <small class="ph">Origin: 🇩🇰 Denmark · 🇵🇱 Poland (2024 recovery). Transferability <b>High</b> — EU member, civil-law system.</small></div>
+          <div class="meta"><span class="btn">Add to roadmap</span></div></div>
+        <div class="thread"><div class="sev a">B</div><div>
+          <b>Cross-party media-ownership transparency law</b> <span class="tag">→ Dim 17</span><br>
+          <small class="ph">Origin: 🇫🇮 Finland. Transferability <b>Medium</b> — needs coalition buy-in.</small></div>
+          <div class="meta"><span class="btn">Add to roadmap</span></div></div>
+        <div class="thread"><div class="sev g">C</div><div>
+          <b>Autonomous anti-corruption prosecutor</b> <span class="tag">→ Dim 9</span><br>
+          <small class="ph">Origin: 🇷🇴 Romania (DNA). Transferability <b>Medium</b>.</small></div>
+          <div class="meta"><span class="btn">Add to roadmap</span></div></div>
+        <div class="note">v2: contextualized recommendations + sequenced implementation roadmap with feasibility notes.</div>
+      </div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SCREEN 7 — BEST-PRACTICE LIBRARY ============ -->
+<div class="slabel">Screen 7 — Best-practice library (BP-1, BP-4)</div>
+<div class="screen">
+  <div class="topbar">
+    <span class="logo">◻ DEMOCRACYWATCH</span>
+    <div class="nav"><span>Map</span><span>Compare</span><span class="on">Best practices</span><span>Methodology</span></div>
+    <span class="search">⌕  Search practices…</span>
+  </div>
+  <div class="body">
+    <div class="row">
+      <div class="col" style="flex:.6"><div class="box gray"><h3>Filter</h3>
+        <div class="ph" style="color:#444;font-style:normal">By dimension ▾<br>By region ▾<br>By problem ▾<br>By transferability ▾</div>
+        <div style="margin-top:10px"><span class="tag">Rule of law ✕</span><span class="tag">Nordic ✕</span></div>
+      </div></div>
+      <div class="col" style="flex:2"><div class="box"><h3>Practices <span class="ph" style="font-weight:400;text-transform:none">142 · showing 4</span></h3>
+        <div class="thread"><div class="sev g">●</div><div><b>Office of the Parliamentary Ombudsman</b><br><small class="ph">Origin 🇸🇪 Sweden (1809) · Dim 25 Transparency / 8 Checks · Transferability High · evidence: 23 adopters</small></div><div class="meta">→ detail</div></div>
+        <div class="thread"><div class="sev g">●</div><div><b>Principle of publicity / FOI by default</b><br><small class="ph">Origin 🇸🇪🇫🇮 (1766) · Dim 25 · Transferability High</small></div><div class="meta">→ detail</div></div>
+        <div class="thread"><div class="sev a">●</div><div><b>Citizens’ assembly for constitutional questions</b><br><small class="ph">Origin 🇮🇪 Ireland · Dim 22 Civic engagement · Transferability Medium</small></div><div class="meta">→ detail</div></div>
+        <div class="thread"><div class="sev g">●</div><div><b>Independent districting commission</b><br><small class="ph">Origin 🇨🇦 Canada · Dim 3 Electoral admin · Transferability High</small></div><div class="meta">→ detail</div></div>
+      </div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SCREEN 8 — METHODOLOGY ============ -->
+<div class="slabel">Screen 8 — Methodology (UX-3, UX-4, EN-6)</div>
+<div class="screen">
+  <div class="topbar">
+    <span class="logo">◻ DEMOCRACYWATCH</span>
+    <div class="nav"><span>Map</span><span>Compare</span><span>Best practices</span><span class="on">Methodology</span></div>
+    <span class="search">⌕  Search any country…</span>
+  </div>
+  <div class="body">
+    <div class="row">
+      <div class="col"><div class="box"><h3>How a score is built</h3>
+        <div class="lifecycle">
+          <span class="st now">Article</span><span class="ar">▶</span>
+          <span class="st now">Signal</span><span class="ar">▶</span>
+          <span class="st now">Thread</span><span class="ar">▶</span>
+          <span class="st now">Dimension</span><span class="ar">▶</span>
+          <span class="st now">Category</span><span class="ar">▶</span>
+          <span class="st now">Health Score</span>
+        </div>
+        <p class="ph" style="font-style:normal;color:#333">Each of the 30 dimensions is scored 0–100 against anchored 0/25/50/75/100 descriptors, weighted, and rolled up. The live edge is reconciled against V-Dem / Freedom House / EIU baselines; divergence beyond tolerance is flagged for editorial review.</p>
+      </div></div>
+      <div class="col"><div class="box gray"><h3>Grounding sources</h3>
+        <table class="src"><tr><th>Source</th><th>Role</th></tr>
+          <tr><td>V-Dem (~470 indicators)</td><td>Rubric spine + trajectory</td></tr>
+          <tr><td>Freedom House</td><td>Sub-indicators + history</td></tr>
+          <tr><td>EIU Democracy Index</td><td>Trajectory</td></tr>
+          <tr><td>Bertelsmann BTI / Polity5</td><td>Context</td></tr>
+          <tr><td>RSF · Transparency Int’l</td><td>Dimension-specific</td></tr>
+        </table>
+        <div class="note">Every score links to its evidence. Not a black box.</div>
+      </div></div>
+    </div>
+  </div>
+</div>
+
+<p class="lead" style="text-align:center;margin-top:10px">— end of wireframes · open this file in any browser —</p>
+
+</body>
+</html>

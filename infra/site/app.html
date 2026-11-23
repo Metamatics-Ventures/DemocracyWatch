@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DemocracyWatch</title>
+<style>
+  :root{
+    --navy:#0f1f3d; --navy2:#16294b; --ink:#16202e; --mut:#5b6675; --soft:#8a93a0;
+    --line:#e2e6ec; --bg:#f5f7fa; --card:#fff;
+    --good:#1f9d55; --goodb:#e3f3ea; --warn:#d99100; --warnb:#fbf0d8; --risk:#c0392b; --riskb:#f7e0dc;
+    --accent:#2f6df0; --accentb:#e8f0fe;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    font-size:14px;line-height:1.45}
+  a{color:var(--accent);text-decoration:none;cursor:pointer}
+  .wrap{max-width:1080px;margin:0 auto;padding:22px 18px 70px}
+  /* header */
+  header.app{background:var(--navy);color:#fff;position:sticky;top:0;z-index:30}
+  .hbar{max-width:1080px;margin:0 auto;display:flex;align-items:center;gap:18px;padding:12px 18px}
+  .brand{font-weight:800;letter-spacing:.02em;font-size:16px;display:flex;align-items:center;gap:8px;cursor:pointer}
+  .brand .mk{width:18px;height:18px;border:2px solid #fff;display:inline-block;transform:rotate(0deg)}
+  nav.main{display:flex;gap:4px;margin-left:6px}
+  nav.main a{color:#cdd6e5;padding:6px 11px;border-radius:7px;font-weight:600;font-size:13px}
+  nav.main a:hover{background:#ffffff18;color:#fff}
+  nav.main a.on{background:#fff;color:var(--navy)}
+  .csel{margin-left:auto;position:relative}
+  .csel select{appearance:none;background:#ffffff14;color:#fff;border:1px solid #ffffff33;
+    padding:7px 30px 7px 12px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer}
+  .csel:after{content:"▾";position:absolute;right:11px;top:8px;color:#cdd6e5;pointer-events:none}
+  /* generic */
+  .crumbs{color:var(--mut);font-size:12.5px;margin:2px 0 16px}
+  .crumbs a{color:var(--mut)} .crumbs b{color:var(--ink)}
+  h1{font-size:24px;margin:0 0 2px} h2{font-size:17px;margin:26px 0 12px}
+  .grid{display:grid;gap:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;
+    box-shadow:0 1px 2px #0f1f3d08}
+  .card h3{margin:0 0 12px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+  .muted{color:var(--mut)} .small{font-size:12.5px}
+  /* status */
+  .pill{display:inline-block;padding:3px 10px;border-radius:999px;font-weight:700;font-size:12px}
+  .g{background:var(--goodb);color:var(--good)} .a{background:var(--warnb);color:var(--warn)} .r{background:var(--riskb);color:var(--risk)}
+  .dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+  .tarrow{font-weight:700}
+  /* bars */
+  .bar{height:9px;border-radius:6px;background:#eef1f5;overflow:hidden}
+  .bar>i{display:block;height:100%;border-radius:6px}
+  .fg-g{background:var(--good)} .fg-a{background:var(--warn)} .fg-r{background:var(--risk)}
+  .dimline{display:grid;grid-template-columns:1fr 120px 56px;gap:12px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}
+  .dimline:first-of-type{border-top:none}
+  .dimline .nm{font-size:13.5px}
+  .dimline .sc{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+  .delta{font-size:11.5px;font-weight:700;font-variant-numeric:tabular-nums}
+  .up{color:var(--good)} .dn{color:var(--risk)} .fl{color:var(--soft)}
+  /* country cards on home */
+  .ccards{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+  .ccard{cursor:pointer;transition:.12s;border-left:5px solid #ccc}
+  .ccard:hover{transform:translateY(-2px);box-shadow:0 6px 18px #0f1f3d18}
+  .ccard .flag{font-size:26px} .ccard .nm{font-weight:700;font-size:15px;margin-top:4px}
+  .ccard .big{font-size:34px;font-weight:800;line-height:1.1;margin-top:6px}
+  .bl-g{border-left-color:var(--good)} .bl-a{border-left-color:var(--warn)} .bl-r{border-left-color:var(--risk)}
+  /* tabs */
+  .tabs{display:flex;gap:4px;border-bottom:2px solid var(--line);margin:18px 0 18px}
+  .tabs a{padding:9px 14px;font-weight:700;color:var(--mut);border-bottom:3px solid transparent;margin-bottom:-2px;font-size:14px}
+  .tabs a.on{color:var(--navy);border-bottom-color:var(--accent)}
+  /* score header */
+  .scorehead{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+  .scorehead .num{font-size:60px;font-weight:800;line-height:.9}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:9px}
+  .kpi{border:1px solid var(--line);border-radius:9px;padding:9px;cursor:pointer;transition:.1s;background:#fff}
+  .kpi:hover{border-color:var(--accent);box-shadow:0 2px 8px #2f6df01f}
+  .kpi b{font-size:20px;display:block;font-variant-numeric:tabular-nums}
+  .kpi small{color:var(--mut);font-size:11px;line-height:1.25;display:block;margin-top:2px}
+  /* threads */
+  .thread{display:flex;gap:12px;align-items:flex-start;padding:12px;border:1px solid var(--line);
+    border-radius:10px;margin-bottom:10px;cursor:pointer;transition:.1s;background:#fff}
+  .thread:hover{border-color:var(--accent);box-shadow:0 2px 10px #2f6df018}
+  .sev{width:38px;height:38px;border-radius:9px;display:flex;align-items:center;justify-content:center;
+    font-weight:800;color:#fff;flex:none}
+  .thread .tx{flex:1;min-width:0} .thread .tx b{font-size:14px}
+  .thread .meta{text-align:right;color:var(--mut);font-size:11.5px;flex:none}
+  .state{display:inline-block;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;
+    padding:1px 7px;border-radius:5px;background:#eef1f5;color:var(--mut)}
+  /* lifecycle */
+  .life{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:12px 0}
+  .life .s{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;
+    padding:5px 9px;border-radius:6px;background:#eef1f5;color:var(--soft)}
+  .life .s.on{background:var(--navy);color:#fff} .life .ar{color:#c2cad6}
+  /* modal */
+  .ov{position:fixed;inset:0;background:#0f1f3d99;display:none;align-items:flex-start;justify-content:center;
+    z-index:50;padding:40px 16px;overflow:auto}
+  .ov.show{display:flex}
+  .modal{background:#fff;border-radius:14px;max-width:680px;width:100%;padding:22px;box-shadow:0 20px 60px #0009}
+  .modal .x{float:right;cursor:pointer;color:var(--mut);font-size:20px;font-weight:700;line-height:1}
+  .tl{position:relative;margin-left:8px;padding-left:18px;border-left:2px solid var(--line)}
+  .tl .ev{position:relative;padding:8px 0}
+  .tl .ev:before{content:"";position:absolute;left:-25px;top:13px;width:11px;height:11px;border-radius:50%;background:#fff;border:2px solid var(--mut)}
+  .tl .ev.threat:before{border-color:var(--risk);background:var(--risk)}
+  .tl .ev.improve:before{border-color:var(--good);background:var(--good)}
+  .tl .ev.neutral:before{border-color:var(--soft)}
+  /* chart */
+  .chartwrap{width:100%;overflow:hidden}
+  svg.chart{display:block;width:100%;height:auto}
+  .tag{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:2px 8px;margin:2px 4px 2px 0;font-size:11.5px;background:#fafbfc}
+  .btn{display:inline-block;background:var(--navy);color:#fff;border:none;border-radius:9px;padding:9px 14px;font-weight:700;cursor:pointer;font-size:13px}
+  .btn.ghost{background:#fff;color:var(--navy);border:1.5px solid var(--line)}
+  table.tbl{width:100%;border-collapse:collapse;font-size:13px}
+  table.tbl td,table.tbl th{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left}
+  table.tbl th{font-size:11px;text-transform:uppercase;color:var(--mut);letter-spacing:.04em}
+  .legend{display:flex;gap:18px;flex-wrap:wrap;color:var(--mut);font-size:12px;margin-top:8px}
+  .sw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:5px}
+  .filterbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+  .chiptog{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;font-weight:600;cursor:pointer;font-size:12.5px;color:var(--mut)}
+  .chiptog.on{border-color:var(--accent);color:var(--accent);background:var(--accentb)}
+  footer{color:var(--soft);font-size:12px;text-align:center;padding:30px 0 10px}
+</style>
+</head>
+<body>
+<header class="app">
+  <div class="hbar">
+    <div class="brand" onclick="go('#/map')"><span class="mk"></span> DemocracyWatch</div>
+    <nav class="main" id="topnav"></nav>
+    <div class="csel"><select id="cpick" onchange="onPick(this.value)"></select></div>
+  </div>
+</header>
+<div class="wrap" id="app"></div>
+<div class="ov" id="ov" onclick="if(event.target===this)closeModal()"><div class="modal" id="modalBody"></div></div>
+<footer>DemocracyWatch · v1 pilot · scores reconciled against V-Dem · Freedom House · EIU — illustrative demo data</footer>
+
+<script>
+/* ---------------- DATA ---------------- */
+const CATS=[
+ {k:'A',name:'Electoral & Representation',a:0,b:5},
+ {k:'B',name:'Rule of Law & Justice',a:5,b:10},
+ {k:'C',name:'Civil Liberties & Rights',a:10,b:15},
+ {k:'D',name:'Media & Information',a:15,b:20},
+ {k:'E',name:'Civil Society & Participation',a:20,b:23},
+ {k:'F',name:'Government Effectiveness & Integrity',a:23,b:27},
+ {k:'G',name:'Social Foundations & Cohesion',a:27,b:30},
+];
+const DIMS=[
+ 'Free & fair elections','Suffrage & voter access','Electoral administration integrity','Peaceful transfer of power','Political pluralism & competition',
+ 'Judicial independence','Equality before the law','Constraints on the executive','Anti-corruption & accountability','Due process & fair trial',
+ 'Freedom of expression','Freedom of assembly & association','Freedom of religion & belief','Minority & group rights','Personal autonomy',
+ 'Media freedom & pluralism','Freedom from media capture','Information integrity','Journalist safety','Digital rights & internet freedom',
+ 'Civil society vitality','Civic engagement','Academic & cultural freedom',
+ 'Bureaucratic quality & impartiality','Transparency & open government','Fiscal accountability','Decentralization & local governance',
+ 'Low political polarization','Social trust & inclusion','Absence of political violence'
+];
+const YEARS=[1996,1998,2000,2002,2004,2006,2008,2010,2012,2014,2016,2018,2020,2022,2024,2026];
+const DATA={
+ DK:{flag:'🇩🇰',name:'Denmark',score:87,trend:+0.4,
+   dim:[95,92,94,96,88, 91,90,89,93,92, 90,91,89,84,90, 92,90,83,95,88, 90,85,92, 93,94,91,88, 80,90,96],
+   traj:[88,89,90,90,91,90,90,89,90,89,90,89,88,88,87,87],
+   idx:{'V-Dem':89,'Freedom House':90,'EIU':90,'DemocracyWatch':87},
+   threats:[{t:'Tightening of "ghetto" residency rules',sev:4,dim:14,state:'Stalled',mo:9,sig:7,pol:'threat'}],
+   pos:[{t:'Expanded digital-ID transparency portal',sev:5,dim:25,state:'Active',mo:5,sig:8,pol:'improve'},
+        {t:'Citizens’ climate assembly institutionalised',sev:4,dim:22,state:'Active',mo:11,sig:12,pol:'improve'}]},
+ US:{flag:'🇺🇸',name:'United States',score:71,trend:-1.2,
+   dim:[82,74,70,66,80, 72,68,70,71,78, 86,80,82,70,78, 79,72,55,74,76, 84,72,81, 73,76,74,80, 38,52,64],
+   traj:[82,83,84,84,83,82,81,80,79,78,77,75,74,73,72,71],
+   idx:{'V-Dem':68,'Freedom House':72,'EIU':69,'DemocracyWatch':71},
+   threats:[{t:'Election-administration partisan capture in swing states',sev:8,dim:2,state:'Active',mo:16,sig:41,pol:'threat'},
+            {t:'Affective polarization & political violence rhetoric',sev:9,dim:27,state:'Active',mo:30,sig:63,pol:'threat'},
+            {t:'Disinformation around vote counts',sev:7,dim:17,state:'Active',mo:22,sig:38,pol:'threat'}],
+   pos:[{t:'Electoral Count Act reform',sev:6,dim:3,state:'Resolved',mo:14,sig:19,pol:'improve'}]},
+ PL:{flag:'🇵🇱',name:'Poland',score:68,trend:+1.4,
+   dim:[78,80,72,75,74, 58,62,60,64,68, 70,74,66,60,72, 64,60,58,70,72, 72,66,74, 70,66,68,72, 48,58,80],
+   traj:[70,72,74,75,76,76,75,73,71,69,66,64,63,66,67,68],
+   idx:{'V-Dem':62,'Freedom House':66,'EIU':67,'DemocracyWatch':68},
+   threats:[{t:'Backlog of politicised judicial appointments',sev:6,dim:6,state:'Active',mo:10,sig:24,pol:'threat'}],
+   pos:[{t:'Restoration of judicial-council independence',sev:7,dim:6,state:'Active',mo:8,sig:27,pol:'improve'},
+        {t:'Public-media depoliticisation drive',sev:6,dim:17,state:'Active',mo:7,sig:18,pol:'improve'}]},
+ HU:{flag:'🇭🇺',name:'Hungary',score:54,trend:-3.1,
+   dim:[72,61,55,66,49, 36,52,34,41,57, 58,63,70,48,60, 42,38,44,60,58, 55,52,50, 50,47,49,54, 46,56,78],
+   traj:[78,80,82,84,84,82,80,76,72,70,66,63,60,58,55,54],
+   idx:{'V-Dem':52,'Freedom House':55,'EIU':57,'DemocracyWatch':54},
+   threats:[{t:'Judicial independence rollback',sev:9,dim:6,state:'Active',mo:14,sig:32,pol:'threat'},
+            {t:'Media-ownership concentration law',sev:7,dim:17,state:'Active',mo:8,sig:19,pol:'threat'},
+            {t:'NGO foreign-funding bill',sev:5,dim:21,state:'Stalled',mo:5,sig:11,pol:'threat'}],
+   pos:[{t:'EU rule-of-law funds conditionality',sev:6,dim:9,state:'Active',mo:3,sig:9,pol:'improve'},
+        {t:'Local transparency portal pilot',sev:4,dim:25,state:'Emerging',mo:1,sig:4,pol:'improve'}]},
+ IN:{flag:'🇮🇳',name:'India',score:59,trend:-0.4,
+   dim:[64,70,66,72,58, 56,54,52,48,58, 54,58,50,46,60, 48,50,45,44,52, 60,64,56, 58,56,60,66, 44,50,54],
+   traj:[66,67,68,69,70,70,69,68,67,66,64,63,62,61,60,59],
+   idx:{'V-Dem':54,'Freedom House':58,'EIU':60,'DemocracyWatch':59},
+   threats:[{t:'Press intimidation & sedition cases',sev:7,dim:19,state:'Active',mo:26,sig:35,pol:'threat'},
+            {t:'Religious-minority rights pressure',sev:8,dim:14,state:'Active',mo:34,sig:48,pol:'threat'},
+            {t:'Assembly-law restrictions',sev:5,dim:12,state:'Active',mo:9,sig:14,pol:'threat'}],
+   pos:[{t:'Digital public-infrastructure transparency',sev:5,dim:25,state:'Active',mo:12,sig:16,pol:'improve'}]},
+};
+const ORDER=['DK','US','PL','HU','IN'];
+const BP=[
+ {t:'Office of the Parliamentary Ombudsman',o:'🇸🇪 Sweden (1809)',dim:24,tr:'High',ev:'23 adopters worldwide'},
+ {t:'Principle of publicity / FOI by default',o:'🇸🇪🇫🇮 (1766)',dim:24,tr:'High',ev:'Basis of modern FOI law'},
+ {t:'Independent judicial appointments council',o:'🇩🇰 Denmark · 🇵🇱 Poland',dim:5,tr:'High',ev:'Reversed PL backsliding 2024'},
+ {t:'Independent districting commission',o:'🇨🇦 Canada',dim:2,tr:'High',ev:'Neutralises gerrymandering'},
+ {t:'Citizens’ assembly for constitutional questions',o:'🇮🇪 Ireland',dim:21,tr:'Medium',ev:'Abortion & marriage referendums'},
+ {t:'Autonomous anti-corruption prosecutor',o:'🇷🇴 Romania (DNA)',dim:8,tr:'Medium',ev:'High-level conviction record'},
+ {t:'Cross-party media-ownership transparency law',o:'🇫🇮 Finland',dim:16,tr:'Medium',ev:'Curbs media capture'},
+ {t:'Public-service broadcaster editorial firewall',o:'🇬🇧🇩🇰 BBC/DR model',dim:15,tr:'Medium',ev:'Independent funding + governance'},
+];
+/* ---------------- HELPERS ---------------- */
+const statusOf=s=> s>=80?'g': s>=65?'a':'r';
+const statusName=s=> s>=80?'Healthy': s>=65?'Watch':'At risk';
+const fg=s=> 'fg-'+statusOf(s);
+const catScore=(d,c)=> Math.round(d.slice(c.a,c.b).reduce((x,y)=>x+y,0)/(c.b-c.a));
+const sevColor=s=> s>=8?'var(--risk)': s>=5?'var(--warn)':'var(--good)';
+const trendStr=t=> t>0?`<span class="up tarrow">▲ +${t.toFixed(1)}</span>`: t<0?`<span class="dn tarrow">▼ ${t.toFixed(1)}</span>`:`<span class="fl">▬ 0.0</span>`;
+function esc(s){return (s+'').replace(/[&<>]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[m]))}
+
+/* line chart (SVG) */
+function lineChart(vals,opts={}){
+  const w=640,h=180,pl=34,pr=10,pt=14,pb=22;
+  const min=Math.max(0,Math.min(...vals)-6), max=Math.min(100,Math.max(...vals)+6);
+  const X=i=> pl+(w-pl-pr)*i/(vals.length-1);
+  const Y=v=> pt+(h-pt-pb)*(1-(v-min)/(max-min));
+  let pts=vals.map((v,i)=>`${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join(' ');
+  const splitAt=opts.liveFrom??vals.length;
+  let solid=vals.slice(0,splitAt).map((v,i)=>`${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join(' ');
+  let dash=vals.slice(splitAt-1).map((v,i)=>`${X(i+splitAt-1).toFixed(1)},${Y(v).toFixed(1)}`).join(' ');
+  let grid='';[0,.25,.5,.75,1].forEach(f=>{const yy=pt+(h-pt-pb)*f;const val=Math.round(max-(max-min)*f);
+    grid+=`<line x1="${pl}" y1="${yy}" x2="${w-pr}" y2="${yy}" stroke="#eef1f5"/><text x="4" y="${yy+3}" font-size="9" fill="#8a93a0">${val}</text>`});
+  let area=`${X(0).toFixed(1)},${Y(vals[0]).toFixed(1)} `+pts+` ${X(vals.length-1).toFixed(1)},${(h-pb)} ${X(0).toFixed(1)},${(h-pb)}`;
+  let xl='';[0,Math.floor(vals.length/2),vals.length-1].forEach(i=>{xl+=`<text x="${X(i)}" y="${h-6}" font-size="9" fill="#8a93a0" text-anchor="middle">${YEARS[i]||''}</text>`});
+  return `<div class="chartwrap"><svg class="chart" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid meet">
+   ${grid}<polygon points="${area}" fill="#2f6df012"/>
+   <polyline points="${solid}" fill="none" stroke="#2f6df0" stroke-width="2.5"/>
+   <polyline points="${dash}" fill="none" stroke="#2f6df0" stroke-width="2.5" stroke-dasharray="5 4" opacity=".8"/>
+   ${vals.map((v,i)=>`<circle cx="${X(i)}" cy="${Y(v)}" r="2.4" fill="#2f6df0"/>`).join('')}
+   ${xl}</svg></div>`;
+}
+
+/* ---------------- ROUTER ---------------- */
+function go(h){location.hash=h}
+function onPick(code){ go('#/c/'+code+'/now') }
+window.addEventListener('hashchange',render);
+window.addEventListener('load',render);
+
+function setNav(active){
+  const items=[['#/map','Map'],['#/best','Best practices'],['#/method','Methodology']];
+  document.getElementById('topnav').innerHTML=items.map(([h,t])=>
+    `<a class="${active===h?'on':''}" onclick="go('${h}')">${t}</a>`).join('');
+  const sel=document.getElementById('cpick');
+  sel.innerHTML=`<option value="">Jump to country…</option>`+ORDER.map(c=>`<option value="${c}">${DATA[c].flag} ${DATA[c].name}</option>`).join('');
+}
+
+function render(){
+  const hash=location.hash||'#/map';
+  const parts=hash.replace(/^#\//,'').split('/');
+  const app=document.getElementById('app');
+  closeModal();
+  if(parts[0]==='c'&&DATA[parts[1]]){ setNav(''); document.getElementById('cpick').value=parts[1]; app.innerHTML=viewCountry(parts[1],parts[2]||'now'); }
+  else if(parts[0]==='best'){ setNav('#/best'); document.getElementById('cpick').value=''; app.innerHTML=viewBest(); }
+  else if(parts[0]==='method'){ setNav('#/method'); document.getElementById('cpick').value=''; app.innerHTML=viewMethod(); }
+  else { setNav('#/map'); document.getElementById('cpick').value=''; app.innerHTML=viewMap(); }
+  window.scrollTo(0,0);
+}
+
+/* ---------------- VIEWS ---------------- */
+function viewMap(){
+  const cards=ORDER.map(c=>{const d=DATA[c],st=statusOf(d.score);
+    return `<div class="card ccard bl-${st}" onclick="go('#/c/${c}/now')">
+      <div class="flag">${d.flag}</div><div class="nm">${d.name}</div>
+      <div class="big" style="color:var(--${st==='g'?'good':st==='a'?'warn':'risk'})">${d.score}</div>
+      <div class="small">${trendStr(d.trend)} · <span class="pill ${st}">${statusName(d.score)}</span></div>
+    </div>`}).join('');
+  return `<h1>Global Democracy Health</h1>
+   <div class="crumbs">A continuously-updated observatory of the health of the world’s democracies. <b>Click a country.</b></div>
+   <div class="ccards">${cards}</div>
+   <h2>How healthy, where heading, what’s threatening it</h2>
+   <div class="card"><div class="legend">
+     <span><span class="sw" style="background:var(--good)"></span>80–100 Healthy</span>
+     <span><span class="sw" style="background:var(--warn)"></span>65–79 Watch</span>
+     <span><span class="sw" style="background:var(--risk)"></span>&lt;65 At risk</span>
+     <span class="muted">v1 pilot — 5 deliberately diverse countries spanning the full range and both directions of movement.</span>
+   </div></div>`;
+}
+
+function countryHead(c,tab){
+  const d=DATA[c],st=statusOf(d.score);
+  const tabs=[['now','Now'],['trajectory','Trajectory'],['deep','Deep dive'],['action','Action plan']];
+  return `<div class="crumbs"><a onclick="go('#/map')">Map</a> › <b>${d.flag} ${d.name}</b></div>
+   <div class="scorehead">
+     <div><div class="num" style="color:var(--${st==='g'?'good':st==='a'?'warn':'risk'})">${d.score}</div></div>
+     <div><span class="pill ${st}" style="font-size:13px">${statusName(d.score).toUpperCase()}</span>
+       <div class="small" style="margin-top:6px">${trendStr(d.trend)} over 12 mo &nbsp;·&nbsp; Democracy Health Score (0–100)</div>
+       <div class="small muted">Live edge vs Freedom House baseline (${d.idx['Freedom House']}): ${d.score-d.idx['Freedom House']>=0?'+':''}${d.score-d.idx['Freedom House']} — within tolerance</div>
+     </div>
+   </div>
+   <div class="tabs">${tabs.map(([k,t])=>`<a class="${tab===k?'on':''}" onclick="go('#/c/${c}/${k}')">${t}</a>`).join('')}</div>`;
+}
+
+function viewCountry(c,tab){
+  const head=countryHead(c,tab);
+  if(tab==='trajectory') return head+tabTrajectory(c);
+  if(tab==='deep') return head+tabDeep(c);
+  if(tab==='action') return head+tabAction(c);
+  return head+tabNow(c);
+}
+
+function tabNow(c){
+  const d=DATA[c];
+  const cats=CATS.map(cat=>{const s=catScore(d.dim,cat);
+    return `<div class="dimline"><span class="nm">${cat.k} · ${cat.name}</span>
+      <span class="bar"><i class="${fg(s)}" style="width:${s}%"></i></span><span class="sc">${s}</span></div>`}).join('');
+  const kpis=d.dim.map((s,i)=>`<div class="kpi" onclick="openDim('${c}',${i})">
+      <b style="color:var(--${statusOf(s)==='g'?'good':statusOf(s)==='a'?'warn':'risk'})">${s}</b>
+      <small>${i+1}. ${esc(DIMS[i])}</small></div>`).join('');
+  const threats=d.threats.map((t,i)=>threadCard(c,'threat',i,t)).join('')||'<div class="muted small">No active threats tracked.</div>';
+  const pos=d.pos.map((t,i)=>threadCard(c,'pos',i,t)).join('')||'<div class="muted small">No active improvements tracked.</div>';
+  return `<div class="grid" style="grid-template-columns:1fr 1fr">
+     <div class="card"><h3>7 category scores</h3>${cats}</div>
+     <div class="card"><h3>⚠ Active threats <span class="muted" style="text-transform:none;font-weight:400">— click for the storyline</span></h3>${threats}</div>
+   </div>
+   <div class="card" style="margin-top:16px"><h3>30-dimension breakdown — click any tile for the evidence</h3>
+     <div class="kpis">${kpis}</div></div>
+   <div class="card" style="margin-top:16px"><h3>✚ Positive developments</h3>${pos}</div>`;
+}
+
+function threadCard(c,kind,i,t){
+  return `<div class="thread" onclick="openThread('${c}','${kind}',${i})">
+     <div class="sev" style="background:${sevColor(t.sev)}">${t.sev}</div>
+     <div class="tx"><b>${esc(t.t)}</b><br><span class="small muted">Dim ${t.dim+1} · ${esc(DIMS[t.dim])}</span>
+       &nbsp;<span class="state">${t.state}</span></div>
+     <div class="meta">live <b>${t.mo} mo</b><br>${t.sig} signals</div>
+   </div>`;
+}
+
+function tabTrajectory(c){
+  const d=DATA[c];
+  const idx=Object.entries(d.idx).map(([k,v])=>`<div class="dimline" style="grid-template-columns:1fr 160px 46px">
+     <span class="nm">${k}</span><span class="bar"><i class="${k==='DemocracyWatch'?fg(v):'fg-a'}" style="width:${v}%;${k!=='DemocracyWatch'?'background:#9aa7bd':''}"></i></span>
+     <span class="sc">${v}</span></div>`).join('');
+  return `<div class="card"><h3>Overall Health Score · 1996 → 2026 &nbsp;<span class="muted" style="text-transform:none;font-weight:400">(solid = index backfill · dashed = live signal edge)</span></h3>
+     ${lineChart(d.traj,{liveFrom:d.traj.length-3})}
+     <div class="legend"><span><span class="sw" style="background:#2f6df0"></span>DemocracyWatch score</span>
+       <span><span class="sw" style="background:#2f6df0;opacity:.5"></span>Live edge (last ~5 yr)</span></div>
+   </div>
+   <div class="grid" style="grid-template-columns:1fr 1fr;margin-top:16px">
+     <div class="card"><h3>Index overlay — trust check</h3>${idx}
+        <div class="small muted" style="margin-top:8px">Our score sits inside the professional-index band — reconciled, not invented.</div></div>
+     <div class="card"><h3>Inflection points</h3>
+        <span class="tag">◆ governing-coalition change</span><span class="tag">◆ major court reform</span>
+        <span class="tag">◆ media-law overhaul</span><span class="tag">◆ EU/international action</span>
+        <div class="small muted" style="margin-top:8px">v2: each event annotated directly on the line with its thread.</div></div>
+   </div>`;
+}
+
+function tabDeep(c){
+  const d=DATA[c];
+  const secs=CATS.map(cat=>{const s=catScore(d.dim,cat),st=statusOf(s);
+    const rows=d.dim.slice(cat.a,cat.b).map((v,j)=>{const idx=cat.a+j;
+      return `<div class="dimline"><span class="nm">${idx+1}. ${esc(DIMS[idx])}</span>
+        <span class="bar"><i class="${fg(v)}" style="width:${v}%"></i></span><span class="sc">${v}</span></div>`}).join('');
+    return `<div class="card" style="margin-bottom:16px"><h3>${cat.k} · ${cat.name}
+        &nbsp;<span class="pill ${st}">${s} · ${statusName(s)}</span></h3>${rows}</div>`}).join('');
+  return `<div class="card" style="margin-bottom:16px"><h3>Summary</h3>
+     <p style="margin:0">Exhaustive, dimension-by-dimension assessment of <b>${d.name}</b>. The full written analysis links every score to the signals and sources behind it; the strongest and weakest categories are shown below. ${d.threats.length} active threat thread(s) and ${d.pos.length} improvement thread(s) are currently tracked.</p>
+     <div style="margin-top:12px"><span class="btn ghost" onclick="alert('PDF export — v2 feature')">⤓ Export PDF report</span></div></div>
+     ${secs}`;
+}
+
+function tabAction(c){
+  const d=DATA[c];
+  const weak=d.dim.map((s,i)=>({s,i})).sort((a,b)=>a.s-b.s).slice(0,4);
+  const wk=weak.map(w=>`<div class="dimline"><span class="nm">${w.i+1}. ${esc(DIMS[w.i])}</span>
+     <span class="bar"><i class="${fg(w.s)}" style="width:${w.s}%"></i></span><span class="sc">${w.s}</span></div>`).join('');
+  const acts=weak.map(w=>{ const m=BP.find(b=>CATS.find(cat=>w.i>=cat.a&&w.i<cat.b)&&true);
+     const bp=BP[w.i%BP.length];
+     return `<div class="thread" style="cursor:default"><div class="sev" style="background:var(--good)">↑</div>
+        <div class="tx"><b>${esc(bp.t)}</b> <span class="tag">→ Dim ${w.i+1}</span><br>
+          <span class="small muted">Origin: ${bp.o} · Transferability <b>${bp.tr}</b> · ${esc(bp.ev)}</span></div>
+        <div class="meta"><span class="btn ghost" onclick="alert('Added to roadmap — v2')">Add</span></div></div>`}).join('');
+  return `<div class="grid" style="grid-template-columns:.9fr 1.4fr">
+     <div class="card"><h3>1 · Weakness diagnosis <span class="muted" style="text-transform:none;font-weight:400">— lowest dimensions</span></h3>${wk}</div>
+     <div class="card"><h3>2 · Matched best practices → action items</h3>${acts}
+        <div class="small muted" style="margin-top:10px">v2: contextualised recommendations + sequenced implementation roadmap with feasibility notes.</div></div>
+   </div>`;
+}
+
+function viewBest(){
+  const rows=BP.map((b,i)=>`<div class="thread" data-tr="${b.tr}" onclick="openBP(${i})">
+     <div class="sev" style="background:${b.tr==='High'?'var(--good)':'var(--warn)'}">●</div>
+     <div class="tx"><b>${esc(b.t)}</b><br><span class="small muted">Origin ${b.o} · Dim ${b.dim+1} ${esc(DIMS[b.dim])} · Transferability ${b.tr}</span></div>
+     <div class="meta">${esc(b.ev)}</div></div>`).join('');
+  return `<h1>Best-practice library</h1>
+   <div class="crumbs">What actually works, distilled from the corpus — matched to country weaknesses in the Action plan.</div>
+   <div class="filterbar">
+     <span class="chiptog on" onclick="filterBP(this,'all')">All</span>
+     <span class="chiptog" onclick="filterBP(this,'High')">High transferability</span>
+     <span class="chiptog" onclick="filterBP(this,'Medium')">Medium</span>
+   </div>
+   <div id="bplist">${rows}</div>`;
+}
+function filterBP(el,f){
+  document.querySelectorAll('.filterbar .chiptog').forEach(x=>x.classList.remove('on'));el.classList.add('on');
+  document.querySelectorAll('#bplist .thread').forEach(t=>{t.style.display=(f==='all'||t.dataset.tr===f)?'':'none'});
+}
+
+function viewMethod(){
+  const pipe=['Article','Signal','Thread','Dimension','Category','Health Score'];
+  return `<h1>Methodology</h1>
+   <div class="crumbs">Transparent by design — every score links to its evidence. Not a black box.</div>
+   <div class="card"><h3>How a score is built</h3>
+     <div class="life">${pipe.map((p,i)=>`<span class="s on">${p}</span>${i<pipe.length-1?'<span class="ar">▶</span>':''}`).join('')}</div>
+     <p style="margin:0">Each of the 30 dimensions is scored 0–100 against anchored 0/25/50/75/100 descriptors, weighted, and rolled up to a category score and overall Health Score. A live news pipeline extracts atomic <b>signals</b> that group into tracked <b>threads</b> with a lifecycle; the live edge is reconciled against professional indices, and divergence beyond tolerance is flagged for editorial review.</p></div>
+   <div class="grid" style="grid-template-columns:1fr 1fr;margin-top:16px">
+     <div class="card"><h3>Grounding sources</h3>
+       <table class="tbl"><tr><th>Source</th><th>Role</th></tr>
+        <tr><td>V-Dem (~470 indicators)</td><td>Rubric spine + trajectory</td></tr>
+        <tr><td>Freedom House</td><td>Sub-indicators + long history</td></tr>
+        <tr><td>EIU Democracy Index</td><td>Trajectory</td></tr>
+        <tr><td>Bertelsmann BTI / Polity5</td><td>Context</td></tr>
+        <tr><td>RSF · Transparency Int’l</td><td>Dimension-specific</td></tr></table></div>
+     <div class="card"><h3>The thread lifecycle</h3>
+       <div class="life">${['Emerging','Active','Stalled','Dormant','Resolved'].map((s,i)=>`<span class="s ${i===1?'on':''}">${s}</span>${i<4?'<span class="ar">▶</span>':''}`).join('')}</div>
+       <p class="small" style="margin:0">Monitoring cadence decays with quiet time: active=weekly, stalled=biweekly, dormant=monthly, dead=archived but resurrectable. Threads record how long they’ve persisted — including “nothing happened, it died.”</p></div>
+   </div>`;
+}
+
+/* ---------------- MODALS ---------------- */
+function openModal(html){document.getElementById('modalBody').innerHTML='<span class="x" onclick="closeModal()">✕</span>'+html;document.getElementById('ov').classList.add('show')}
+function closeModal(){document.getElementById('ov').classList.remove('show')}
+
+function openDim(c,i){
+  const d=DATA[c],s=d.dim[i],cat=CATS.find(ct=>i>=ct.a&&i<ct.b);
+  const sources=[['Reuters','high'],['Local outlet','med'],['V-Dem 2025 country data','backfill']];
+  openModal(`<div class="small muted">${d.flag} ${d.name} · ${cat.k} ${cat.name}</div>
+    <h2 style="margin:4px 0 6px">${i+1}. ${esc(DIMS[i])}</h2>
+    <div class="scorehead" style="gap:14px"><div class="num" style="font-size:40px;color:var(--${statusOf(s)==='g'?'good':statusOf(s)==='a'?'warn':'risk'})">${s}</div>
+      <span class="pill ${statusOf(s)}">${statusName(s)}</span></div>
+    <p class="small">Scored against the anchored rubric for this dimension and reconciled with professional indices. The signals below are the most recent evidence contributing to the current score.</p>
+    <h3>Evidence (signals)</h3>
+    ${sources.map((s2,k)=>`<div class="thread" style="cursor:default"><div class="sev" style="background:#9aa7bd">●</div>
+       <div class="tx"><b>Signal ${k+1}</b> — extracted observation affecting this dimension<br>
+       <span class="small muted">Source: ${s2[0]} · confidence ${s2[1]}</span></div>
+       <div class="meta"><a onclick="alert('Opens source article')">→ source</a></div></div>`).join('')}`);
+}
+
+function openThread(c,kind,i){
+  const d=DATA[c]; const t=(kind==='threat'?d.threats:d.pos)[i];
+  const states=['Emerging','Active','Stalled','Dormant','Resolved'];
+  const cur=states.indexOf(t.state)<0?1:states.indexOf(t.state);
+  const life=states.map((s,k)=>`<span class="s ${k===cur?'on':''}">${s}</span>${k<states.length-1?'<span class="ar">▶</span>':''}`).join('');
+  const tl=[
+    {d:'2026-06-04',cls:t.pol,txt:'New development tabled / reported',meta:'magnitude high · conf 0.9 · Reuters'},
+    {d:'2026-03-18',cls:t.pol,txt:'Escalation — measure advances',meta:'magnitude med · conf 0.8 · Politico'},
+    {d:'2026-01-22',cls:'neutral',txt:'Quiet period — no movement (cadence held)',meta:'auto-log'},
+    {d:'2025-10-30',cls:t.pol==='threat'?'improve':'threat',txt:'Counter-signal — external scrutiny',meta:'conf 0.85 · int’l body'},
+  ];
+  openModal(`<div class="small muted">${d.flag} ${d.name} · ${kind==='threat'?'⚠ Threat thread':'✚ Improvement thread'}</div>
+    <h2 style="margin:4px 0 8px">${esc(t.t)}</h2>
+    <div><span class="pill ${t.sev>=8?'r':t.sev>=5?'a':'g'}">Severity ${t.sev}</span>
+      &nbsp;<span class="state">${t.state}</span>
+      &nbsp;<span class="small muted">Dim ${t.dim+1} · ${esc(DIMS[t.dim])}</span></div>
+    <div class="life">${life}</div>
+    <div class="small muted">Persisted <b>${t.mo} months</b> · ${t.sig} signals · monitoring cadence <b>${t.state==='Active'?'weekly':t.state==='Stalled'?'biweekly':'monthly'}</b>.</div>
+    <h3 style="margin-top:16px">Signal timeline</h3>
+    <div class="tl">${tl.map(e=>`<div class="ev ${e.cls}"><b>${e.d}</b> — ${esc(e.txt)}<br><span class="small muted">${esc(e.meta)} · <a onclick="alert('Opens source')">source</a></span></div>`).join('')}</div>`);
+}
+
+function openBP(i){
+  const b=BP[i];
+  openModal(`<div class="small muted">Best practice</div><h2 style="margin:4px 0 8px">${esc(b.t)}</h2>
+    <p><b>Origin:</b> ${b.o}<br><b>Targets:</b> Dimension ${b.dim+1} — ${esc(DIMS[b.dim])}<br>
+    <b>Transferability:</b> <span class="pill ${b.tr==='High'?'g':'a'}">${b.tr}</span><br><b>Evidence:</b> ${esc(b.ev)}</p>
+    <p class="small muted">In the Action plan, this practice is matched automatically to any country whose ${esc(DIMS[b.dim])} score is low or declining.</p>`);
+}
+</script>
+</body>
+</html>
